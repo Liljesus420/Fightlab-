@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FightLab — Anime Fight Planner</title>
+<style>
+:root{--bg:#090b12;--panel:#121725;--panel2:#171f30;--line:#283247;--text:#eef2ff;--muted:#9aa7bd;--cyan:#62e6f5;--pink:#ff648d;--gold:#f6c76b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#19243a 0,transparent 40%),var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,Arial,sans-serif}
+header{padding:25px clamp(18px,5vw,60px);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:20px}
+.brand{font-weight:900;letter-spacing:.13em;font-size:20px}.brand span{color:var(--cyan)}.tag{color:var(--muted);font-size:12px;letter-spacing:.14em}
+main{max-width:1180px;margin:32px auto;padding:0 18px}.intro{margin-bottom:25px}.intro h1{font-size:clamp(28px,5vw,46px);line-height:1.05;margin:0 0 10px}.intro h1 em{font-style:normal;color:var(--cyan)}.intro p{color:var(--muted);max-width:650px;margin:0}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:18px}.panel{background:linear-gradient(145deg,var(--panel),#0f1420);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 15px 50px #0004}
+h2{font-size:16px;margin:0 0 17px;letter-spacing:.06em}h2 b{color:var(--cyan);margin-right:8px}
+label{display:block;color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin:13px 0 6px}
+input,select,textarea{width:100%;background:#0b101b;color:var(--text);border:1px solid #303b50;border-radius:9px;padding:11px 12px;font:inherit;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #62e6f51a}
+textarea{min-height:85px;resize:vertical}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.beat{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end;padding:12px;background:#0c1220;border:1px solid var(--line);border-radius:10px;margin:10px 0}
+.beat button{margin-bottom:0}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+button{border:0;border-radius:9px;padding:11px 16px;font-weight:800;cursor:pointer;background:var(--cyan);color:#071016}
+button.secondary{background:#202b40;color:var(--text);border:1px solid #35435d}button.danger{background:#3a1d2a;color:#ff9ab2}
+.output{min-height:360px;white-space:pre-wrap;color:#dce7f7;background:#080d16;border:1px solid #283247;border-radius:11px;padding:16px;font:13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace}
+.hint{font-size:12px;color:var(--muted);margin-top:10px}.footer{color:#65738b;text-align:center;font-size:12px;padding:30px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.panel{padding:17px}.two{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">FIGHT<span>LAB</span></div><div class="tag">ANIME ACTION • SEQUENCE DESIGNER</div></div><div class="tag">BUILD 01 / CREATIVE TOOLKIT</div></header>
+<main>
+<section class="intro"><h1>Design the fight.<br><em>Direct the moment.</em></h1><p>Build a clear, cinematic fight sequence from character details, choreography beats and camera direction — then turn it into a ready-to-use video prompt.</p></section>
+<div class="layout">
+<section class="panel">
+<h2><b>01</b> FIGHT SETUP</h2>
+<div class="two"><div><label>Protagonist</label><input id="hero" value="Kaito" placeholder="Fighter one"></div><div><label>Opponent</label><input id="enemy" value="Raijin" placeholder="Fighter two"></div></div>
+<label>Environment</label><input id="place" value="Rain-soaked rooftop above a neon city">
+<div class="two"><div><label>Visual style</label><select id="style"><option>High-end 2D anime sakuga</option><option>Dark cinematic battle shonen</option><option>Stylised 3D anime</option><option>Classic hand-drawn anime</option></select></div><div><label>Fight intensity</label><select id="intensity"><option>Explosive and relentless</option><option>Technical and tactical</option><option>Heavy and brutal</option><option>Fast, elegant and precise</option></select></div></div>
+<label>Power / weapon details</label><textarea id="powers">Electric energy around Kaito's fists; Raijin fights with a katana and lightning-fast counters.</textarea>
+<label>Direction notes</label><textarea id="notes">Maintain readable geography, strong anticipation, impactful contact and continuous motion. No random posing.</textarea>
+<div class="actions"><button class="secondary" id="addBeat">+ Add choreography beat</button><button class="secondary" id="sample">Load sample</button></div>
+<div id="beats"></div>
+</section>
+<section class="panel">
+<h2><b>02</b> DIRECTOR'S PROMPT</h2>
+<div id="output" class="output">Your generated fight prompt will appear here. Add choreography beats, then select Generate.</div>
+<div class="actions"><button id="generate">Generate prompt ↗</button><button class="secondary" id="copy">Copy prompt</button><button class="secondary" id="download">Download .txt</button></div>
+<p class="hint" id="status">Tip: describe actions in order. One clear action per beat creates more controllable choreography.</p>
+</section>
+</div>
+</main>
+<div class="footer">FIGHTLAB — A small open-source creative tool. Made for learning and experimentation.</div>
+<script>
+const $=id=>document.getElementById(id);
+let beats=["Kaito advances with a low feint, drawing Raijin's guard downward.","Kaito pivots into a rising strike; Raijin deflects and counters with a fast horizontal slash.","Kaito ducks beneath the blade, slides across the wet rooftop and launches an electric uppercut.","Both fighters clash mid-air; a burst of energy throws them apart as the camera pulls wide."];
+function renderBeats(){ $('beats').innerHTML=''; beats.forEach((v,i)=>{const wrap=document.createElement('div');wrap.className='beat';const area=document.createElement('div');const label=document.createElement('label');label.textContent=`Beat ${String(i+1).padStart(2,'0')}`;const input=document.createElement('textarea');input.value=v;input.rows=2;input.addEventListener('input',()=>beats[i]=input.value);area.append(label,input);const del=document.createElement('button');del.className='danger';del.textContent='Remove';del.onclick=()=>{beats.splice(i,1);renderBeats()};wrap.append(area,del);$('beats').append(wrap)})}
+function generate(){const hero=$('hero').value.trim()||'Fighter One', enemy=$('enemy').value.trim()||'Fighter Two';const sequence=beats.map((b,i)=>`${i+1}. ${b}`).join('\\n');const result=`Create a professionally directed ${$('style').value} fight sequence.\\n\\nSETTING\\n${$('place').value}\\n\\nFIGHTERS\\n${hero} versus ${enemy}.\\nPowers and weapons: ${$('powers').value}\\n\\nCHOREOGRAPHY — IN THIS EXACT ORDER\\n${sequence}\\n\\nDIRECTION\\nTone: ${$('intensity').value}. Prioritise continuous, physically coherent choreography and visual spectacle. Every movement must connect naturally to the next: clear anticipation, acceleration, contact, reaction and recovery. Preserve screen direction and spatial continuity. Use dynamic but readable camera movement, varied shot sizes, expressive key poses, impactful effects and deliberate pauses only where they strengthen the rhythm. Keep both fighters recognisable and their weapons consistent. Avoid teleporting, disconnected attacks, repetitive shots, frozen posing, excessive cuts and random camera shake.\\n\\nADDITIONAL NOTES\\n${$('notes').value}\\n\\nQUALITY TARGET\\nA cohesive, fluid, high-impact anime battle sequence with professional action direction, strong silhouettes, precise timing and a clear beginning, escalation and finish.`;$('output').textContent=result;$('status').textContent='Prompt generated. Review it, then copy or download it.'}
+$('addBeat').onclick=()=>{beats.push('Describe the next connected action...');renderBeats()};
+$('sample').onclick=()=>{beats=["Kaito circles left, testing distance with two quick feints.","Raijin steps inside the second feint and redirects Kaito's arm into a shoulder throw.","Kaito plants one hand, flips over the throw and lands in a low stance.","Raijin rushes forward; Kaito parries the blade and traps the opponent's wrist.","Kaito releases a controlled electric burst, forcing separation; both reset with their eyes locked."];renderBeats();$('status').textContent='Sample choreography loaded.'};
+$('generate').onclick=generate;
+$('copy').onclick=async()=>{if(!$('output').textContent.startsWith('Create a professionally'))generate();try{await navigator.clipboard.writeText($('output').textContent);$('status').textContent='Copied to clipboard.'}catch(e){$('status').textContent='Clipboard unavailable — select the prompt text and copy it manually.'}};
+$('download').onclick=()=>{if(!$('output').textContent.startsWith('Create a professionally'))generate();const blob=new Blob([$('output').textContent],{type:'text/plain'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='fightlab-prompt.txt';a.click();URL.revokeObjectURL(a.href)};
+renderBeats();
+</script>
+</body></html>
